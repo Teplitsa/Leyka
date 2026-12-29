@@ -596,6 +596,7 @@ class Leyka_Webpay_Gateway extends Leyka_Gateway {
             [
                 'status' => 'submitted',
                 'payment_type' => 'rebill',
+                'date' => '', // don't copy the date
                 'init_recurring_donation' => $init_recurring_donation->id,
                 'webpay_order_id' => $init_recurring_donation->webpay_order_id,
                 'webpay_transaction_id' => $init_recurring_donation->webpay_transaction_id,
