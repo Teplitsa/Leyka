@@ -101,6 +101,18 @@ class Leyka_Webpay_Gateway extends Leyka_Gateway {
         return leyka_options()->opt('webpay_test_mode') ? 'https://securesandbox.webpay.by/' : 'https://payment.webpay.by/';
     }
 
+    /**
+     * The URL for WebPay notifications. Recurring payments are made from the console (cron), where is_ssl() is false
+     * and site_url() would return an "http" address even for an "https" site, so the scheme is taken from the siteurl option.
+     */
+    protected function _get_notify_url() {
+
+        $scheme = wp_parse_url(get_option('siteurl'), PHP_URL_SCHEME) === 'https' ? 'https' : null;
+
+        return site_url('/leyka/service/webpay/process/', $scheme);
+
+    }
+
     public function submission_form_data($form_data, $pm_id, $donation_id) {
 
         $donation = Leyka_Donations::get_instance()->get($donation_id);
@@ -141,7 +153,7 @@ class Leyka_Webpay_Gateway extends Leyka_Gateway {
             'wsb_signature' => $signature,
             'wsb_return_url' => leyka_get_success_page_url(),
             'wsb_cancel_return_url' => leyka_get_failure_page_url(),
-            'wsb_notify_url' => site_url('/leyka/service/webpay/process/'), // Callback URL
+            'wsb_notify_url' => $this->_get_notify_url(), // Callback URL
             'wsb_test' => $is_test_mode,
             'wsb_customer_name' => $form_data['leyka_donor_name'],
 //            'wsb_customer_address' => '',
@@ -638,7 +650,7 @@ class Leyka_Webpay_Gateway extends Leyka_Gateway {
             'wsb_signature' => $signature,
             'wsb_return_url' => leyka_get_success_page_url(),
             'wsb_cancel_return_url' => leyka_get_failure_page_url(),
-            'wsb_notify_url' => site_url('/leyka/service/webpay/process/'), // Callback URL
+            'wsb_notify_url' => $this->_get_notify_url(), // Callback URL
             'wsb_test' => $is_test_mode,
             'wsb_customer_name' => $init_recurring_donation->donor_name,
 //            'wsb_customer_address' => '',
